@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shift-tracker-v2.2.0';
+const CACHE_NAME = 'shift-tracker-v2.2.1';
 
 const CORE_ASSETS = [
   './',
@@ -53,15 +53,14 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'api.open-meteo.com') return;
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
         if (response && response.ok && url.origin === self.location.origin) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(request))
   );
 });
