@@ -10,6 +10,10 @@ export class SettingsView {
     this.callbacks = callbacks;
 
     this.themeOptions = document.querySelectorAll('.theme-option');
+    this.uiScaleRange = document.getElementById('uiScaleRange');
+    this.uiScaleBadge = document.getElementById('uiScaleBadge');
+    this.resetUiScaleBtn = document.getElementById('resetUiScaleBtn');
+    this.scalePresetBtns = document.querySelectorAll('.scale-preset-btn');
     this.addProjectForm = document.getElementById('addProjectForm');
     this.newProject = document.getElementById('newProject');
     this.newProjectAddress = document.getElementById('newProjectAddress');
@@ -36,6 +40,25 @@ export class SettingsView {
         if (theme) this.callbacks.onThemeChange(theme);
       });
     });
+
+    if (this.uiScaleRange) {
+      this.uiScaleRange.addEventListener('input', () => {
+        this.callbacks.onUiScaleChange(this.uiScaleRange.value);
+      });
+    }
+
+    this.scalePresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const scale = btn.getAttribute('data-scale');
+        if (scale) this.callbacks.onUiScaleChange(scale);
+      });
+    });
+
+    if (this.resetUiScaleBtn) {
+      this.resetUiScaleBtn.addEventListener('click', () => {
+        this.callbacks.onUiScaleChange(1);
+      });
+    }
 
     this.addProjectForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -82,6 +105,19 @@ export class SettingsView {
   syncThemeUI(theme) {
     this.themeOptions.forEach((btn) => {
       btn.classList.toggle('is-active', btn.getAttribute('data-theme') === theme);
+    });
+  }
+
+  syncUiScaleUI(scale) {
+    if (this.uiScaleRange) {
+      this.uiScaleRange.value = String(scale);
+    }
+    if (this.uiScaleBadge) {
+      this.uiScaleBadge.textContent = `${Math.round(scale * 100)}%`;
+    }
+    this.scalePresetBtns.forEach((btn) => {
+      const btnScale = parseFloat(btn.getAttribute('data-scale'));
+      btn.classList.toggle('is-active', Math.abs(btnScale - scale) < 0.001);
     });
   }
 

@@ -9,6 +9,16 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
+.mono-shell {
+  zoom: var(--ui-scale, 1);
+  height: calc(100dvh / var(--ui-scale, 1));
+}
+
+dialog.mono-dialog,
+.mono-toast-stack {
+  zoom: var(--ui-scale, 1);
+}
+
 /* Telemetry Top Bar */
 .mono-telemetry {
   min-height: 38px;

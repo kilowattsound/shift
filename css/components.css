@@ -978,3 +978,15 @@ dialog.mono-dialog {
   justify-content: space-between;
   gap: 10px;
 }
+
+/* UI Scale Control */
+.scale-control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.scale-control-row .mono-range {
+  flex: 1;
+}

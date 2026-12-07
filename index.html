@@ -394,6 +394,25 @@
                 </div>
               </div>
 
+              <!-- UI Scale -->
+              <div class="mono-card">
+                <div class="summary-card-header">
+                  <span class="mono-section-title">UI Scale</span>
+                  <span class="mono-badge mono-badge--accent" id="uiScaleBadge">100%</span>
+                </div>
+                <div class="mono-btn-group" role="group" aria-label="UI scale presets" style="width: 100%;">
+                  <button type="button" class="mono-btn mono-btn--sm scale-preset-btn" data-scale="0.85" style="flex: 1;">85%</button>
+                  <button type="button" class="mono-btn mono-btn--sm scale-preset-btn is-active" data-scale="1" style="flex: 1;">100%</button>
+                  <button type="button" class="mono-btn mono-btn--sm scale-preset-btn" data-scale="1.15" style="flex: 1;">115%</button>
+                  <button type="button" class="mono-btn mono-btn--sm scale-preset-btn" data-scale="1.25" style="flex: 1;">125%</button>
+                </div>
+                <div class="scale-control-row">
+                  <input type="range" id="uiScaleRange" class="mono-range" min="0.85" max="1.30" step="0.05" value="1"
+                    aria-label="UI Scale">
+                  <button type="button" class="mono-btn mono-btn--sm" id="resetUiScaleBtn">Reset</button>
+                </div>
+              </div>
+
               <!-- Cache Control -->
               <div class="mono-card">
                 <div class="summary-card-header">

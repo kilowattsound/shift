@@ -42,7 +42,8 @@ export class ShiftTrackerApp {
         this.listsView.listFilterProject.value = project;
         this.listsView.render();
       },
-      onThemeChange: (theme) => this.setTheme(theme)
+      onThemeChange: (theme) => this.setTheme(theme),
+      onUiScaleChange: (scale) => this.setUiScale(scale)
     };
 
     this.shiftsView = new ShiftsView({
@@ -167,6 +168,7 @@ export class ShiftTrackerApp {
     try {
       await this.state.loadFromDatabase();
       this.setTheme(this.state.theme, false);
+      this.setUiScale(this.state.uiScale, false);
 
       const today = new Date();
       this.state.selectedCalendarDate = today;
@@ -198,6 +200,16 @@ export class ShiftTrackerApp {
       this.state.saveToDatabase();
     }
     this.summaryView.refreshChartTheme();
+  }
+
+  setUiScale(scale, persist = true) {
+    const normalized = AppState.normalizeUiScale(scale);
+    document.documentElement.style.setProperty('--ui-scale', String(normalized));
+    this.state.uiScale = normalized;
+    this.settingsView.syncUiScaleUI(normalized);
+    if (persist) {
+      this.state.saveToDatabase();
+    }
   }
 
   updateSelects() {

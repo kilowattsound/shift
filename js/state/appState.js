@@ -16,6 +16,7 @@ export class AppState {
     this.paymentPeriods = [];
     this.lists = [];
     this.theme = 'dark-theme';
+    this.uiScale = 1;
     this.shiftsCache = null;
     this.cacheEnabled = true;
 
@@ -36,6 +37,12 @@ export class AppState {
       return 'light-theme';
     }
     return 'dark-theme';
+  }
+
+  static normalizeUiScale(scale) {
+    const num = parseFloat(scale);
+    if (!Number.isFinite(num)) return 1;
+    return Math.round(Math.min(1.3, Math.max(0.85, num)) * 100) / 100;
   }
 
   async loadFromDatabase() {
@@ -75,6 +82,9 @@ export class AppState {
           this.theme = 'dark-theme';
         }
 
+        const savedScale = await this.getFromDatabase('uiScale', 1);
+        this.uiScale = AppState.normalizeUiScale(savedScale);
+
         this.validateData(true);
       }
 
@@ -106,6 +116,7 @@ export class AppState {
         await this.db.setItem('paymentPeriods', this.paymentPeriods);
         await this.db.setItem('lists', this.lists);
         await this.db.setItem('theme', this.theme);
+        await this.db.setItem('uiScale', this.uiScale);
         return true;
       } catch (error) {
         console.error('IndexedDB write error:', error);

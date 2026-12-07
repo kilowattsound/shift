@@ -287,6 +287,182 @@ class MonolithWeb {
       else dlg.setAttribute('open', '');
     });
   }
+
+  static toggleExpert() {
+    document.body.classList.toggle('expert-mode');
+    return document.body.classList.contains('expert-mode');
+  }
+
+  static _decimalPlaces(num) {
+    if (!Number.isFinite(num)) return 0;
+    const s = String(num).toLowerCase();
+    const expIdx = s.indexOf('e-');
+    if (expIdx !== -1) {
+      const exp = parseInt(s.slice(expIdx + 2), 10);
+      const mantissa = s.slice(0, expIdx).split('.')[1] || '';
+      return exp + mantissa.length;
+    }
+    const dotIdx = s.indexOf('.');
+    return dotIdx === -1 ? 0 : s.length - dotIdx - 1;
+  }
+
+  static _applyStepperDelta(el, direction, absoluteValue = null, emit = true) {
+    const rawStep = parseFloat(el.dataset.step);
+    const step = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 0.05;
+    const rawMin = parseFloat(el.dataset.min);
+    const min = Number.isFinite(rawMin) ? rawMin : 0;
+    const rawMax = parseFloat(el.dataset.max);
+    const max = Number.isFinite(rawMax) ? rawMax : 100;
+    const lo = Math.min(min, max);
+    const hi = Math.max(min, max);
+    const rawDec = parseInt(el.dataset.decimals, 10);
+    const decimals = Number.isInteger(rawDec) && rawDec >= 0 ? rawDec : 2;
+    const rawVal = parseFloat(el.dataset.value);
+    const current = Number.isFinite(rawVal) ? rawVal : lo;
+
+    const precision = Math.max(decimals, MonolithWeb._decimalPlaces(step));
+    const next = absoluteValue !== null ? absoluteValue : current + direction * step;
+    const clamped = Math.min(hi, Math.max(lo, next));
+    const rounded = Number(clamped.toFixed(precision));
+
+    el.dataset.value = rounded.toFixed(precision);
+    el.setAttribute('aria-valuemin', String(lo));
+    el.setAttribute('aria-valuemax', String(hi));
+    el.setAttribute('aria-valuenow', String(rounded));
+    const valSpan = el.querySelector('.stepper-val');
+    if (valSpan) valSpan.textContent = rounded.toFixed(decimals);
+    if (emit) {
+      el.dispatchEvent(
+        new CustomEvent('monolith:change', {
+          detail: { value: rounded },
+          bubbles: true,
+          composed: true
+        })
+      );
+    }
+    return rounded;
+  }
+
+  static _bindStepperElement(el) {
+    if (!el || el.dataset.monolithBound === '1') return;
+    el.dataset.monolithBound = '1';
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'spinbutton');
+
+    const rawMin = parseFloat(el.dataset.min);
+    const min = Number.isFinite(rawMin) ? rawMin : 0;
+    const rawMax = parseFloat(el.dataset.max);
+    const max = Number.isFinite(rawMax) ? rawMax : 100;
+    const lo = Math.min(min, max);
+    const hi = Math.max(min, max);
+    if (!el.hasAttribute('aria-valuemin')) el.setAttribute('aria-valuemin', String(lo));
+    if (!el.hasAttribute('aria-valuemax')) el.setAttribute('aria-valuemax', String(hi));
+    if (!el.hasAttribute('aria-valuenow')) {
+      const rawVal = parseFloat(el.dataset.value);
+      el.setAttribute('aria-valuenow', String(Number.isFinite(rawVal) ? rawVal : lo));
+    }
+
+    el.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.deltaY === 0) return;
+        e.preventDefault();
+        const mult = e.shiftKey ? 10 : 1;
+        MonolithWeb._applyStepperDelta(el, e.deltaY < 0 ? mult : -mult);
+      },
+      { passive: false }
+    );
+
+    el.addEventListener('keydown', (e) => {
+      const mult = e.shiftKey ? 10 : 1;
+      const rMin = parseFloat(el.dataset.min);
+      const minVal = Number.isFinite(rMin) ? rMin : 0;
+      const rMax = parseFloat(el.dataset.max);
+      const maxVal = Number.isFinite(rMax) ? rMax : 100;
+      const curLo = Math.min(minVal, maxVal);
+      const curHi = Math.max(minVal, maxVal);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        MonolithWeb._applyStepperDelta(el, mult);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        MonolithWeb._applyStepperDelta(el, -mult);
+      } else if (e.key === 'PageUp') {
+        e.preventDefault();
+        MonolithWeb._applyStepperDelta(el, 10);
+      } else if (e.key === 'PageDown') {
+        e.preventDefault();
+        MonolithWeb._applyStepperDelta(el, -10);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        MonolithWeb._applyStepperDelta(el, 0, curLo);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        MonolithWeb._applyStepperDelta(el, 0, curHi);
+      }
+    });
+  }
+
+  static bindWheelSteppers(selector = '.mono-stepper') {
+    document.querySelectorAll(selector).forEach((el) => {
+      MonolithWeb._bindStepperElement(el);
+    });
+  }
+
+  static validateForm(formEl) {
+    const data = {};
+    const errors = {};
+    if (!formEl) return { valid: true, data, errors };
+
+    const fields = Array.from(formEl.querySelectorAll('input, select, textarea'));
+    const isDisabled = (el) => !!(el.disabled || el.hasAttribute('disabled'));
+
+    for (const el of fields) {
+      if (isDisabled(el) || el.type === 'button' || el.type === 'submit' || el.type === 'reset') {
+        continue;
+      }
+      const name = el.name || el.id;
+      if (el.type === 'checkbox') {
+        if (name) data[name] = !!el.checked;
+      } else if (el.type === 'radio') {
+        if (name && !(name in data)) data[name] = null;
+        if (name && el.checked) data[name] = el.value;
+      } else if (name) {
+        data[name] = el.value;
+      }
+
+      let errMsg = '';
+      const required = !!(el.required || el.hasAttribute('required'));
+      const valStr = String(el.value ?? '').trim();
+      if (el.type === 'radio') {
+        const groupChecked = fields.some(
+          (f) => !isDisabled(f) && f.type === 'radio' && (f.name || f.id) === name && f.checked
+        );
+        if (required && !groupChecked) {
+          errMsg = 'Please select an option.';
+        } else if (typeof el.checkValidity === 'function' && !el.checkValidity()) {
+          errMsg = el.validationMessage || 'Invalid selection.';
+        }
+      } else if (required && el.type !== 'checkbox' && !valStr) {
+        errMsg = 'This field is required.';
+      } else if (required && el.type === 'checkbox' && !el.checked) {
+        errMsg = 'Must be checked.';
+      } else if (typeof el.checkValidity === 'function' && !el.checkValidity()) {
+        errMsg = el.validationMessage || 'Invalid value.';
+      }
+
+      el.classList.toggle('is-invalid', Boolean(errMsg));
+      if (errMsg) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+
+      const fieldBox = el.closest('.mono-field');
+      const errEl = fieldBox ? fieldBox.querySelector('.mono-error') : null;
+      if (errEl) errEl.textContent = errMsg;
+      if (errMsg && name) errors[name] = errMsg;
+    }
+
+    return { valid: Object.keys(errors).length === 0, data, errors };
+  }
 }
 
 if (typeof window !== 'undefined') window.MonolithWeb = MonolithWeb;
