@@ -221,12 +221,14 @@ body {
 }
 
 .mono-btn-group {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  max-width: 100%;
 }
 .mono-btn-group .mono-btn {
   border-radius: 0;
   margin-left: -1px;
+  min-width: 0;
 }
 .mono-btn-group .mono-btn:first-child {
   margin-left: 0;
@@ -241,6 +243,10 @@ body {
 .mono-btn-group .mono-btn:focus-visible {
   position: relative;
   z-index: 1;
+}
+.mono-btn-group .mono-btn.is-active {
+  position: relative;
+  z-index: 2;
 }
 
 .mono-btn.is-loading {

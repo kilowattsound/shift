@@ -7,10 +7,12 @@ html {
 
 body {
   padding-top: env(safe-area-inset-top);
+  overflow: hidden;
 }
 
 .mono-shell {
   zoom: var(--ui-scale, 1);
+  width: calc(100vw / var(--ui-scale, 1));
   height: calc(100dvh / var(--ui-scale, 1));
 }
 

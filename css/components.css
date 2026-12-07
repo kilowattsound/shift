@@ -822,8 +822,13 @@
 /* Settings Grid */
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 12px;
+}
+
+.settings-grid > .mono-card {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .settings-list {
@@ -989,4 +994,10 @@ dialog.mono-dialog {
 
 .scale-control-row .mono-range {
   flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.scale-control-row .mono-btn {
+  flex-shrink: 0;
 }
