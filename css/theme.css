@@ -1,5 +1,9 @@
 /* Monolith UI v2 Theme Overrides & Semantic Task Tokens */
 
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 :root {
   --ui-scale: 1;
   --task-baseboard: #A855F7;

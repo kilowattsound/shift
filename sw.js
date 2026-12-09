@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shift-tracker-v2.2.5';
+const CACHE_NAME = 'shift-tracker-v2.2.6';
 
 const CORE_ASSETS = [
   './',
