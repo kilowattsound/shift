@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shift-tracker-v2.2.2';
+const CACHE_NAME = 'shift-tracker-v2.2.3';
 
 const CORE_ASSETS = [
   './',
@@ -50,7 +50,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.hostname === 'api.open-meteo.com') return;
+  if (
+    url.hostname === 'api.open-meteo.com' ||
+    url.hostname === 'nominatim.openstreetmap.org' ||
+    url.hostname === 'api.bigdatacloud.net'
+  ) {
+    return;
+  }
 
   event.respondWith(
     fetch(request)

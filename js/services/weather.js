@@ -5,24 +5,77 @@ export class WeatherService {
       if (!coords) return null;
 
       const { latitude, longitude } = coords;
-      const response = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`
-      );
-      if (!response.ok) {
-        throw new Error(`Open-Meteo HTTP ${response.status}`);
+      const [weatherResp, locationName] = await Promise.all([
+        fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`
+        ),
+        WeatherService.getLocationName(latitude, longitude)
+      ]);
+
+      if (!weatherResp.ok) {
+        throw new Error(`Open-Meteo HTTP ${weatherResp.status}`);
       }
-      const data = await response.json();
+      const data = await weatherResp.json();
       if (!data || !data.current) return null;
 
       return {
         temp: Math.round(data.current.temperature_2m),
         code: data.current.weather_code,
-        location: 'Current Location'
+        location: locationName
       };
     } catch (error) {
       console.warn('Weather fetch failed:', error);
       return null;
     }
+  }
+
+  static async getLocationName(latitude, longitude) {
+    try {
+      const resp = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=14&addressdetails=1`
+      );
+      if (resp.ok) {
+        const data = await resp.json();
+        const addr = data && data.address ? data.address : {};
+        const city =
+          addr.city || addr.town || addr.village || addr.municipality || addr.county || '';
+        const area =
+          addr.neighbourhood || addr.suburb || addr.quarter || addr.city_district || '';
+
+        if (city && area && city !== area) {
+          return `${city}, ${area}`;
+        }
+        if (city && addr.state) {
+          return `${city}, ${addr.state}`;
+        }
+        if (city || area) {
+          return city || area;
+        }
+      }
+    } catch (error) {
+      console.warn('Nominatim reverse geocode failed:', error);
+    }
+
+    try {
+      const resp = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+      );
+      if (resp.ok) {
+        const data = await resp.json();
+        const city = data.city || '';
+        const locality = data.locality || '';
+        if (city && locality && city !== locality) {
+          return `${city}, ${locality}`;
+        }
+        if (city || locality || data.principalSubdivision) {
+          return city || locality || data.principalSubdivision;
+        }
+      }
+    } catch (error) {
+      console.warn('BigDataCloud reverse geocode failed:', error);
+    }
+
+    return 'Current Location';
   }
 
   static getCoordinates() {
