@@ -3,14 +3,15 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://nominatim.openstreetmap.org https://api.bigdatacloud.net;">
   <meta name="description"
     content="Track construction shifts, manage payment periods, project checklists, and earnings analytics.">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Shift Tracker">
+  <meta name="theme-color" content="#13161D" id="themeColorMeta">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
@@ -35,7 +36,7 @@
       <div class="telemetry-left">
         <span class="mono-status-dot mono-status-dot--active" aria-hidden="true"></span>
         <span class="telemetry-brand">SHIFT TRACKER</span>
-        <span class="mono-badge mono-badge--accent">v2.2.3</span>
+        <span class="mono-badge mono-badge--accent">v2.2.4</span>
         <span class="telemetry-divider telemetry-hide-xs" aria-hidden="true"></span>
         <span class="telemetry-metrics" id="telemetryWeekStats">WEEK — · 0 SHIFTS · $0 PAID</span>
       </div>
@@ -507,7 +508,7 @@
 
           <footer class="app-footer-version">
             <span>SHIFT TRACKER · MONOLITH UI v2</span>
-            <span>v2.2.3</span>
+            <span>v2.2.4</span>
           </footer>
         </div>
       </main>

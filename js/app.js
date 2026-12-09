@@ -194,6 +194,10 @@ export class ShiftTrackerApp {
     const normalized = AppState.normalizeTheme(theme);
     document.body.classList.remove('dark-theme', 'light-theme', 'professional-theme');
     document.body.classList.add(normalized);
+    const themeColorMeta = document.getElementById('themeColorMeta');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', normalized === 'light-theme' ? '#FFFFFF' : '#13161D');
+    }
     this.state.theme = normalized;
     this.settingsView.syncThemeUI(normalized);
     if (persist) {
